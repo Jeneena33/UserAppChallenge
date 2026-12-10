@@ -36,7 +36,7 @@ final class UsersViewModel: ObservableObject {
 
 
         do {
-            try await Task.sleep(for: .seconds(3))
+//            try await Task.sleep(for: .seconds(3))
             let users = try await apiClient.fetchUsers()
             state = .loaded(users)
         }

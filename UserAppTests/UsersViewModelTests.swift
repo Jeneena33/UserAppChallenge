@@ -20,6 +20,23 @@ struct UsersViewModelTests {
         #expect(viewModel.state.isIdle)
     }
 
+    // MARK: - Single API call ignoring multiple same Load API calls
+
+    @Test func loadUsersSingleAPICall() async {
+        let client = FakeUsersAPIClient()
+        client.users = [makeUser(id: 1)]
+        let viewModel = UsersViewModel(apiClient: client)
+
+        // Both calls start before the first fetch finishes
+        async let first: Void = viewModel.load()
+        async let second: Void = viewModel.load()
+        _ = await (first, second)
+
+        #expect(client.callCount == 1)
+        #expect(viewModel.state.loadedUserIDs == [1])
+    }
+
+
     // MARK: - Load Users Success
 
     @Test func loadUsersSuccess () async {
@@ -97,6 +114,7 @@ private final class FakeUsersAPIClient : UserAPIClientFetching {
 
     func fetchUsers() async throws -> [User] {
         callCount += 1
+        await Task.yield()
         if let error {
             throw error
         }
